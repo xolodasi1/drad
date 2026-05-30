@@ -127,11 +127,21 @@ export default function App() {
   // Check key on mount session status
   useEffect(() => {
     fetch("/api/status")
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error("System status endpoint returned " + res.status);
+        const contentType = res.headers.get("content-type");
+        if (contentType && contentType.includes("application/json")) {
+          return res.json();
+        }
+        throw new Error("Invalid response format");
+      })
       .then((data) => {
         setHasKey(data.hasKey);
       })
-      .catch((err) => console.error("Error reading system endpoint status:", err));
+      .catch((err) => {
+        console.error("Error reading system endpoint status:", err);
+        setHasKey(false);
+      });
   }, []);
 
   const handleSendMessage = async (text: string) => {
@@ -161,8 +171,21 @@ export default function App() {
       });
 
       if (!chatResponse.ok) {
-        const errData = await chatResponse.json();
-        throw new Error(errData.error || "Neural system transmission loss.");
+        let errMessage = "Neural system transmission loss.";
+        const contentType = chatResponse.headers.get("content-type");
+        if (contentType && contentType.includes("application/json")) {
+          const errData = await chatResponse.json();
+          errMessage = errData.error || errMessage;
+        } else {
+          const rawText = await chatResponse.text();
+          errMessage = rawText.slice(0, 120) || errMessage;
+        }
+        throw new Error(errMessage);
+      }
+
+      const contentType = chatResponse.headers.get("content-type");
+      if (!contentType || !contentType.includes("application/json")) {
+        throw new Error("Invalid non-JSON response from server.");
       }
 
       const data = await chatResponse.json();

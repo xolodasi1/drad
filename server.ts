@@ -1,7 +1,6 @@
 import express from "express";
 import path from "path";
 import { GoogleGenAI } from "@google/genai";
-import { createServer as createViteServer } from "vite";
 
 // We'll initialize the GoogleGenAI instance lazily to prevent crash if key is missing on start.
 let aiInstance: GoogleGenAI | null = null;
@@ -91,6 +90,7 @@ async function startServer() {
 
   // Integrate Vite for development
   if (process.env.NODE_ENV !== "production") {
+    const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",
