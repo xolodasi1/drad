@@ -1,0 +1,6 @@
+{
+  "name": "Jarvis AI Console",
+  "description": "A refined futuristic interactive console of J.A.R.V.I.S. featuring real-time AI conversation, advanced system personality, and spatial voice feedback.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
